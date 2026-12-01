@@ -1,3 +1,4 @@
+
 name: Build BDK Audio APK
 
 on:
@@ -16,7 +17,7 @@ jobs:
     timeout-minutes: 60
 
     steps:
-      - name: Checkout repository
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Setup Java 17
@@ -32,28 +33,33 @@ jobs:
           channel: stable
           cache: true
 
-           - name: Configure Android SDK
+      - name: Configure Android SDK
         run: |
           echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> $GITHUB_ENV
           echo "/usr/local/lib/android/sdk/platform-tools" >> $GITHUB_PATH
           echo "/usr/local/lib/android/sdk/cmdline-tools/latest/bin" >> $GITHUB_PATH
 
       - name: Accept Android SDK Licenses
-        run: yes | sdkmanager --licenses
+        run: |
+          yes | sdkmanager --licenses
 
       - name: Install Android NDK
-        run: sdkmanager --install "ndk;28.2.13676358"
+        run: |
+          sdkmanager --install "ndk;28.2.13676358"
 
-      - name: Accept Android SDK Licenses
-        run: yes | sdkmanager --licenses
+      - name: Check Build Environment
+        run: |
+          flutter --version
+          java -version
+          sdkmanager --version
 
-      - name: Install Android NDK
-        run: sdkmanager --install "ndk;28.2.13676358"
-      - name: Install Flutter dependencies
-        run: flutter pub get --enforce-lockfile
+      - name: Install Flutter Dependencies
+        run: |
+          flutter pub get --enforce-lockfile
 
-      - name: Build ARM64 APK
-        run: flutter build apk --release --split-per-abi --target-platform android-arm64
+      - name: Build ARM64 Release APK
+        run: |
+          flutter build apk --release --split-per-abi --target-platform android-arm64
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -62,3 +68,4 @@ jobs:
           path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
           if-no-files-found: error
           retention-days: 30
+```
